@@ -94,6 +94,14 @@ function main(): void {
       `entry.txt round-trip mismatch: wrote ${LINE.length} chars, read back ${written.length} chars`
     );
   }
+  // UTF-8 byte check: the gate counts characters, but a multi-byte
+  // character miscount would silently change the entry on disk. The
+  // written bytes must decode back to exactly LINE.
+  if (Buffer.byteLength(written, "utf8") !== Buffer.byteLength(LINE, "utf8")) {
+    throw new Error(
+      `entry.txt byte-length mismatch: expected ${Buffer.byteLength(LINE, "utf8")} bytes, got ${Buffer.byteLength(written, "utf8")}`
+    );
+  }
 }
 
 main();
